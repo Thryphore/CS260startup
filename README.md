@@ -129,6 +129,6 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 - [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
 - [x] **Backend listens for WebSocket connection** - `service/peerProxy.js` attaches a `ws` `WebSocketServer` to the Express HTTP server so upgrade requests are accepted and peer messages can be forwarded.
 - [x] **Frontend makes WebSocket connection** - `src/services/liveNotifier.js` opens a `ws`/`wss` socket to `/ws`. Fractal Skips subscribes on mount, and Vite proxies `/ws` to the service during local development.
-- [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
+- [x] **Data sent over WebSocket connection** - Successful skip submissions and upvotes call `LiveNotifier.broadcastEvent` with JSON `{ from, type, value }` payloads that `service/peerProxy.js` forwards to other connected clients.
 - [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
 - [ ] **Application is fully functional** - I did not complete this part of the deliverable.

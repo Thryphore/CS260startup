@@ -39,7 +39,11 @@ class LiveEventNotifier {
 
   broadcastEvent(from, type, value) {
     const event = new EventMessage(from, type, value);
-    this.socket.send(JSON.stringify(event));
+    // Show the event locally; peerProxy forwards it to everyone else.
+    this.receiveEvent(event);
+    if (this.socket.readyState === WebSocket.OPEN) {
+      this.socket.send(JSON.stringify(event));
+    }
   }
 
   addHandler(handler) {

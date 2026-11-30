@@ -84,14 +84,10 @@ export function Fractals() {
       return;
     }
     setSkips(result.skips);
-    setLiveFeed((prev) => [
-      {
-        id: `local-${Date.now()}`,
-        text: `You submitted a skip for ${fractal}`,
-        at: new Date().toLocaleTimeString(),
-      },
-      ...prev,
-    ].slice(0, 8));
+    LiveNotifier.broadcastEvent(user.username, LiveEvent.Skip, {
+      fractal,
+      title: title.trim(),
+    });
     setTitle('');
     setNotes('');
     setFormMessage('Skip submitted.');
@@ -103,8 +99,15 @@ export function Fractals() {
       setVoteMessage('Sign in to upvote skips.');
       return;
     }
+    const skip = skips.find((row) => row.id === skipId);
     const result = await upvoteSkip(skipId);
     if (result.skips.length) setSkips(result.skips);
+    if (result.ok) {
+      LiveNotifier.broadcastEvent(user.username, LiveEvent.Vote, {
+        fractal: skip?.fractal || 'a fractal',
+        skipId,
+      });
+    }
     setVoteMessage(result.ok ? 'Vote recorded.' : result.error);
   }
 
