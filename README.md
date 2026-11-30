@@ -1,10 +1,8 @@
-In the newest version, I've added a basic mostly placeholder website.
-
 # GW2 fractal and sigil help
 
 [My Notes](notes.md)
 
-A website for Guild Wars 2 that shows common skips for fractals
+A Guild Wars 2 helper for crowd-sourced fractal skips and gear recommendations, with live peer updates over WebSocket.
 
 ### Elevator pitch
 
@@ -14,15 +12,12 @@ I am making a website that will show crowd-sourced skips for fractals to improve
 
 ![Design image](20260909_205810.jpg)
 
-
-
-
-
 ### Key features
 
 - Shows skips for fractals
 - Logging in for crowd sourcing
-- Updates for new fractals
+- Live WebSocket feed when peers submit or upvote skips
+- Gear recommendations with Guild Wars 2 API item details
 
 ### Technologies
 
@@ -33,7 +28,7 @@ I am going to use the required technologies in the following ways.
 - **React** - Handles the frontend UI components, including the dynamic submission form, the interactive skip gallery, state management for user sessions, and view routing.
 - **Service** - An Express backend providing RESTful API endpoints to handle user authentication, fetch skip data, process new submissions, and pull current Daily Fractals from the official Guild Wars 2 API.
 - **DB/Login** - Securely stores user credentials, skip details, and community votes in a database. Ensures only authenticated users can submit new content or vote.
-- **WebSocket** - Broadcasts real-time updates across the platform so that new skip submissions and posts to the live practice LFG board appear instantly for all connected users without refreshing the page.
+- **WebSocket** - Broadcasts real-time skip submissions and upvotes so every connected browser updates the Fractal Skips live feed and table without a refresh.
 
 ## 🚀 Specification Deliverable
 
@@ -55,7 +50,7 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 - [x] **Rented EC2 server** - I rented an EC2 Micro
 - [x] **Leased domain name** - My domain name is jacobwittig.com
-- [x] **Server accessible** from my domain: [https://jacobwittig.com](https://jacobwittig.com) - I did not complete this part of the deliverable.
+- [x] **Server accessible** from my domain: [https://jacobwittig.com](https://jacobwittig.com)
 
 ## 🚀 HTML deliverable
 
@@ -124,11 +119,11 @@ For this deliverable I moved users, skips, and votes out of the in-memory arrays
 
 ## 🚀 WebSocket deliverable
 
-For this deliverable I replaced the Fractal Skips `setInterval` stand-in with a real WebSocket peer feed. Skip submissions and upvotes broadcast JSON events; connected browsers show them in the live updates list and refresh the skips table.
+For this deliverable I replaced the Fractal Skips `setInterval` stand-in with a real WebSocket peer feed. Skip submissions and upvotes broadcast JSON events; connected browsers show them in the Live updates list and refresh the skips table.
 
-- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [x] **Backend listens for WebSocket connection** - `service/peerProxy.js` attaches a `ws` `WebSocketServer` to the Express HTTP server so upgrade requests are accepted and peer messages can be forwarded.
-- [x] **Frontend makes WebSocket connection** - `src/services/liveNotifier.js` opens a `ws`/`wss` socket to `/ws`. Fractal Skips subscribes on mount, and Vite proxies `/ws` to the service during local development.
-- [x] **Data sent over WebSocket connection** - Successful skip submissions and upvotes call `LiveNotifier.broadcastEvent` with JSON `{ from, type, value }` payloads that `service/peerProxy.js` forwards to other connected clients.
-- [x] **WebSocket data displayed** - Fractal Skips shows connection status plus styled system/skip/vote messages in the Live updates list, and reloads the skips table when peer events arrive.
-- [x] **Application is fully functional** - Login, MongoDB skips/votes, Guild Wars 2 API proxies, and live WebSocket peer updates all work together end to end.
+- [x] I completed the prerequisites for this deliverable (Simon deployed at [simon.cs260.click](https://simon.cs260.click), GitHub link in the site footer, Git commits)
+- [x] **Backend listens for WebSocket connection** - `service/peerProxy.js` attaches a `ws` `WebSocketServer` to the Express HTTP server returned by `app.listen`. On `connection` it forwards peer messages to every other open client and uses ping/pong every 10 seconds to drop dead sockets. `service/index.js` calls `peerProxy(httpService)` after the database connects. The `ws` dependency lives in `service/package.json`.
+- [x] **Frontend makes WebSocket connection** - `src/services/liveNotifier.js` opens `ws://` or `wss://` to `/ws` based on `window.location.protocol`. Fractal Skips (`src/fractals/Fractals.jsx`) registers a handler on mount and removes it on unmount. During debugging, `vite.config.js` proxies `/ws` to `ws://localhost:4000` with `ws: true` so the Vite app and Express service can run side by side.
+- [x] **Data sent over WebSocket connection** - After a successful `POST /api/skips` or `POST /api/skips/:id/vote`, the page calls `LiveNotifier.broadcastEvent` with a JSON `{ from, type, value }` payload (`skip` or `vote`). The sender applies the event locally; `peerProxy` forwards the same payload to other connected clients.
+- [x] **WebSocket data displayed** - The Live updates section shows connection status (`connected` / `disconnected`) and styled system, skip, and vote rows (timestamp, username, message). When a peer `skip` or `vote` event arrives, the page also re-fetches `GET /api/skips` so the database table stays current without a manual refresh.
+- [x] **Application is fully functional** - Registration/login with bcrypt and httpOnly cookies, MongoDB-backed skips and votes, Guild Wars 2 daily/item proxies, and live WebSocket peer updates all work together. Deploy with `./deployService.sh -k <pem> -h <host> -s startup` so production gets the new service files and frontend bundle.
