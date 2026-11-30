@@ -77,8 +77,8 @@ export function Home() {
           cookie. Skip submissions and votes are stored in service memory. Gear
           recommendations are hard-coded from the Discretize cheat sheet. Daily
           fractals and item details come from the Guild Wars 2 API through the
-          service, and the live feed on Fractal Skips uses <code>setInterval</code>{' '}
-          until WebSocket messages are added.
+          service, and Fractal Skips opens a WebSocket to the service for the live
+          activity feed.
         </p>
       </section>
     </main>

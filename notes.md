@@ -47,7 +47,7 @@ The frontend and the backend are two apps. Frontend packages stay in the root `p
 - The session is an httpOnly `token` cookie (`secure`, `sameSite: 'strict'`). Page JavaScript cannot read it. `GET /api/auth/me` is how the navbar gets the username back after a refresh. `localStorage` only keeps the display user; `verifyAuth` trusts the cookie.
 - `POST /api/skips` and `POST /api/skips/:id/vote` are restricted. A missing cookie, or a cookie cleared by logout, returns 401. Each user can upvote a skip once; the second vote returns 409. Notes longer than 500 characters are rejected.
 - Third-party calls stay on the service. `service/gw2.js` fetches `https://api.guildwars2.com` for daily fractals and items. Home and Gear call `GET /api/dailies` and `GET /api/items` through `src/services/gw2Api.js`.
-- The live feed on Fractal Skips is still `setInterval`. WebSocket comes later.
+- Fractal Skips opens a WebSocket through `src/services/liveNotifier.js` (`ws`/`wss` to `/ws`). Vite proxies `/ws` to port 4000 in development. The backend peer proxy is in `service/peerProxy.js`.
 
 ## Database
 

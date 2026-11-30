@@ -2,9 +2,21 @@ import { useEffect, useState } from 'react';
 import fractalsImg from '@/assets/fractals.png';
 import { useAuth } from '@/auth/AuthContext';
 import { FRACTAL_NAMES } from '@/data/fractals';
+import { LiveEvent, LiveNotifier } from '@/services/liveNotifier';
 import { addSkip, getSkips, upvoteSkip } from '@/services/skipService';
 
-const PEER_ACTIONS = ['submitted a skip for', 'upvoted a tip on', 'shared a route for'];
+function feedTextForEvent(event) {
+  if (event.type === LiveEvent.System) {
+    return `WebSocket ${event.value.msg}`;
+  }
+  if (event.type === LiveEvent.Skip) {
+    return `${event.from} submitted a skip for ${event.value.fractal}`;
+  }
+  if (event.type === LiveEvent.Vote) {
+    return `${event.from} upvoted a tip on ${event.value.fractal}`;
+  }
+  return `${event.from} sent an update`;
+}
 
 export function Fractals() {
   const { user } = useAuth();
@@ -32,20 +44,19 @@ export function Fractals() {
   }, []);
 
   useEffect(() => {
-    // Simulate WebSocket peer activity until a real socket is added
-    const intervalId = setInterval(() => {
-      const peer = `Player-${Math.floor(Math.random() * 100)}`;
-      const action = PEER_ACTIONS[Math.floor(Math.random() * PEER_ACTIONS.length)];
-      const fractalName = FRACTAL_NAMES[Math.floor(Math.random() * FRACTAL_NAMES.length)];
+    function handleLiveEvent(event) {
       const entry = {
-        id: `live-${Date.now()}`,
-        text: `${peer} ${action} ${fractalName}`,
+        id: `live-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        text: feedTextForEvent(event),
         at: new Date().toLocaleTimeString(),
       };
       setLiveFeed((prev) => [entry, ...prev].slice(0, 8));
-    }, 4000);
+    }
 
-    return () => clearInterval(intervalId);
+    LiveNotifier.addHandler(handleLiveEvent);
+    return () => {
+      LiveNotifier.removeHandler(handleLiveEvent);
+    };
   }, []);
 
   async function handleSubmit(event) {
@@ -114,8 +125,8 @@ export function Fractals() {
       <section className="mt-5">
         <h2>Live updates</h2>
         <p>
-          Simulated WebSocket feed — peer messages arrive on an interval until a
-          real socket is connected.
+          Connected over WebSocket — peer skip submissions and votes will show
+          up here as they happen.
         </p>
         <ul className="notification list-group">
           {liveFeed.length === 0 && (
