@@ -44,9 +44,9 @@ export function AuthProvider({ children }) {
   }
 
   async function logout() {
-    await authService.logout();
-    LiveNotifier.disconnect();
     setUser(null);
+    LiveNotifier.disconnect();
+    await authService.logout();
   }
 
   return (

@@ -46,8 +46,8 @@ class LiveEventNotifier {
               : String(msg.data);
         const event = JSON.parse(raw);
         this.receiveEvent(event);
-      } catch {
-        // Ignore malformed peer payloads
+      } catch (err) {
+        console.warn('Ignoring malformed WebSocket payload', err);
       }
     };
   }

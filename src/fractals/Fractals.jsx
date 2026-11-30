@@ -60,11 +60,24 @@ export function Fractals() {
       };
       setLiveFeed((prev) => [entry, ...prev].slice(0, 8));
 
-      // Keep the skips table in sync when peers submit or vote.
-      if (event.type === LiveEvent.Skip || event.type === LiveEvent.Vote) {
-        getSkips()
-          .then(setSkips)
-          .catch(() => {});
+      // Apply skip/vote deltas from the payload instead of refetching the list.
+      if (event.type === LiveEvent.Skip && event.value.skip) {
+        const skip = event.value.skip;
+        setSkips((prev) => {
+          if (prev.some((row) => row.id === skip.id)) {
+            return prev.map((row) => (row.id === skip.id ? skip : row));
+          }
+          return [skip, ...prev];
+        });
+      } else if (event.type === LiveEvent.Vote && event.value.skipId) {
+        const { skipId, votes } = event.value;
+        setSkips((prev) =>
+          prev.map((row) =>
+            row.id === skipId
+              ? { ...row, votes: typeof votes === 'number' ? votes : row.votes + 1 }
+              : row
+          )
+        );
       }
     }
 
@@ -92,16 +105,26 @@ export function Fractals() {
       return;
     }
 
-    const result = await addSkip({ fractal, title, notes });
+    const trimmedTitle = title.trim();
+    const result = await addSkip({ fractal, title: trimmedTitle, notes });
     if (!result.ok) {
       setFormError(result.error);
       if (result.skips.length) setSkips(result.skips);
       return;
     }
     setSkips(result.skips);
+    const created = [...result.skips]
+      .reverse()
+      .find(
+        (row) =>
+          row.fractal === fractal &&
+          row.title === trimmedTitle &&
+          row.submittedBy === user.username
+      );
     LiveNotifier.broadcastEvent(user.username, LiveEvent.Skip, {
       fractal,
-      title: title.trim(),
+      title: trimmedTitle,
+      skip: created,
     });
     setTitle('');
     setNotes('');
@@ -118,9 +141,11 @@ export function Fractals() {
     const result = await upvoteSkip(skipId);
     if (result.skips.length) setSkips(result.skips);
     if (result.ok) {
+      const updated = result.skips.find((row) => row.id === skipId);
       LiveNotifier.broadcastEvent(user.username, LiveEvent.Vote, {
         fractal: skip?.fractal || 'a fractal',
         skipId,
+        votes: updated?.votes,
       });
     }
     setVoteMessage(result.ok ? 'Vote recorded.' : result.error);

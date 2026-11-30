@@ -50,7 +50,7 @@ The frontend and the backend are two apps. Frontend packages stay in the root `p
 - Fractal Skips opens a WebSocket through `src/services/liveNotifier.js` (`ws`/`wss` to `/ws`) after login. Vite proxies `/ws` to port 4000 in development. The backend peer proxy is in `service/peerProxy.js`.
 - `peerProxy` authenticates the HTTP upgrade with the `token` cookie (`getUserByToken`) before accepting the socket, so only signed-in users can join or broadcast.
 - Skip submits and upvotes broadcast JSON events (`skip` / `vote`) over the socket. The sender sees the event locally; `peerProxy` forwards it to other clients. Incoming payloads accept either a string or a `Blob`.
-- The Live updates section shows connection status and styled feed rows. On peer `skip`/`vote` events the page also re-fetches `/api/skips` so the table stays current without a manual refresh.
+- The Live updates section shows connection status and styled feed rows. Peer `skip`/`vote` events carry the skip object or vote count so the table updates from the WebSocket payload without refetching `/api/skips`.
 
 ## Database
 
