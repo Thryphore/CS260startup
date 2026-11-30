@@ -74,11 +74,11 @@ export function Home() {
         <h2>How it works right now</h2>
         <p>
           Sign in calls the service, which hashes your password and sets an auth
-          cookie. Skip submissions and votes are stored in service memory. Gear
-          recommendations are hard-coded from the Discretize cheat sheet. Daily
-          fractals and item details come from the Guild Wars 2 API through the
-          service, and Fractal Skips opens a WebSocket to the service for the live
-          activity feed.
+          cookie. Users, skips, and votes live in MongoDB. Gear recommendations
+          are hard-coded from the Discretize cheat sheet. Daily fractals and item
+          details come from the Guild Wars 2 API through the service. Fractal
+          Skips broadcasts submit and upvote activity over WebSocket so every
+          connected browser updates the live feed and skip table together.
         </p>
       </section>
     </main>

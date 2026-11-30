@@ -590,6 +590,34 @@ button:disabled,
   margin-right: 0.5rem;
 }
 
+.live-status {
+  font-weight: 600;
+  text-transform: lowercase;
+}
+
+.live-status-connected {
+  color: var(--mist-accent);
+}
+
+.live-status-disconnected,
+.live-status-connecting {
+  color: #e8a0a0;
+}
+
+.live-from {
+  color: var(--mist-accent);
+  margin-right: 0.25rem;
+}
+
+.live-entry-system .live-message {
+  color: #d4a574;
+}
+
+.live-entry-skip .live-message,
+.live-entry-vote .live-message {
+  color: var(--mist-text);
+}
+
 .form-feedback {
   max-width: 36rem;
   margin-bottom: 0.75rem;

@@ -10,18 +10,20 @@ function feedTextForEvent(event) {
     return `WebSocket ${event.value.msg}`;
   }
   if (event.type === LiveEvent.Skip) {
-    return `${event.from} submitted a skip for ${event.value.fractal}`;
+    const title = event.value.title ? ` (“${event.value.title}”)` : '';
+    return `submitted a skip for ${event.value.fractal}${title}`;
   }
   if (event.type === LiveEvent.Vote) {
-    return `${event.from} upvoted a tip on ${event.value.fractal}`;
+    return `upvoted a tip on ${event.value.fractal}`;
   }
-  return `${event.from} sent an update`;
+  return 'sent an update';
 }
 
 export function Fractals() {
   const { user } = useAuth();
   const [skips, setSkips] = useState([]);
   const [liveFeed, setLiveFeed] = useState([]);
+  const [socketStatus, setSocketStatus] = useState('connecting');
   const [fractal, setFractal] = useState(FRACTAL_NAMES[0]);
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -45,12 +47,25 @@ export function Fractals() {
 
   useEffect(() => {
     function handleLiveEvent(event) {
+      if (event.type === LiveEvent.System) {
+        setSocketStatus(event.value.msg);
+      }
+
       const entry = {
         id: `live-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        kind: event.type,
+        from: event.from,
         text: feedTextForEvent(event),
         at: new Date().toLocaleTimeString(),
       };
       setLiveFeed((prev) => [entry, ...prev].slice(0, 8));
+
+      // Keep the skips table in sync when peers submit or vote.
+      if (event.type === LiveEvent.Skip || event.type === LiveEvent.Vote) {
+        getSkips()
+          .then(setSkips)
+          .catch(() => {});
+      }
     }
 
     LiveNotifier.addHandler(handleLiveEvent);
@@ -128,8 +143,11 @@ export function Fractals() {
       <section className="mt-5">
         <h2>Live updates</h2>
         <p>
-          Connected over WebSocket — peer skip submissions and votes will show
-          up here as they happen.
+          Peer skip submissions and votes arrive over WebSocket and appear here
+          instantly. Connection status:{' '}
+          <span className={`live-status live-status-${socketStatus}`}>
+            {socketStatus}
+          </span>
         </p>
         <ul className="notification list-group">
           {liveFeed.length === 0 && (
@@ -138,8 +156,12 @@ export function Fractals() {
             </li>
           )}
           {liveFeed.map((entry) => (
-            <li className="list-group-item" key={entry.id}>
-              <span className="live-time">{entry.at}</span> {entry.text}
+            <li className={`list-group-item live-entry live-entry-${entry.kind}`} key={entry.id}>
+              <span className="live-time">{entry.at}</span>
+              {entry.kind !== LiveEvent.System && (
+                <span className="live-from">{entry.from}</span>
+              )}{' '}
+              <span className="live-message">{entry.text}</span>
             </li>
           ))}
         </ul>
@@ -212,7 +234,8 @@ export function Fractals() {
       <section className="mt-5">
         <h2>Skips from the database</h2>
         <p>
-          Seed tips plus anything you submit are kept by the service until it restarts.
+          Seed tips and community submissions live in MongoDB. The table refreshes
+          when WebSocket peers submit or upvote.
         </p>
         {voteMessage && <p className="form-feedback">{voteMessage}</p>}
         <div className="table-responsive">

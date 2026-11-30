@@ -124,11 +124,11 @@ For this deliverable I moved users, skips, and votes out of the in-memory arrays
 
 ## 🚀 WebSocket deliverable
 
-For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
+For this deliverable I replaced the Fractal Skips `setInterval` stand-in with a real WebSocket peer feed. Skip submissions and upvotes broadcast JSON events; connected browsers show them in the live updates list and refresh the skips table.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
 - [x] **Backend listens for WebSocket connection** - `service/peerProxy.js` attaches a `ws` `WebSocketServer` to the Express HTTP server so upgrade requests are accepted and peer messages can be forwarded.
 - [x] **Frontend makes WebSocket connection** - `src/services/liveNotifier.js` opens a `ws`/`wss` socket to `/ws`. Fractal Skips subscribes on mount, and Vite proxies `/ws` to the service during local development.
 - [x] **Data sent over WebSocket connection** - Successful skip submissions and upvotes call `LiveNotifier.broadcastEvent` with JSON `{ from, type, value }` payloads that `service/peerProxy.js` forwards to other connected clients.
-- [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+- [x] **WebSocket data displayed** - Fractal Skips shows connection status plus styled system/skip/vote messages in the Live updates list, and reloads the skips table when peer events arrive.
+- [x] **Application is fully functional** - Login, MongoDB skips/votes, Guild Wars 2 API proxies, and live WebSocket peer updates all work together end to end.

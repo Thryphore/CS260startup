@@ -27,7 +27,7 @@ Interesting things I have learned about React
 
 - Vite + React Router lets the whole startup stay one SPA (`/`, `/fractals`, `/gear`) without full page reloads.
 - `useState` drives form fields, login modal, skip list, and gear lookup results. Changing state re-renders only what depends on it.
-- `useEffect` is good for mount work: restore a session from `localStorage`, start a live-feed `setInterval`, and clean it up on unmount with a return function.
+- `useEffect` is good for mount work: restore a session from `localStorage`, subscribe to the live WebSocket notifier, and clean handlers up on unmount with a return function.
 - Auth can be shared with React Context (`AuthProvider`) so the navbar, login modal, and pages all see the same user without prop drilling everywhere.
 - For this deliverable, mock what the backend will do later:
   - `localStorage` for accounts, session, skips, and votes
@@ -49,6 +49,7 @@ The frontend and the backend are two apps. Frontend packages stay in the root `p
 - Third-party calls stay on the service. `service/gw2.js` fetches `https://api.guildwars2.com` for daily fractals and items. Home and Gear call `GET /api/dailies` and `GET /api/items` through `src/services/gw2Api.js`.
 - Fractal Skips opens a WebSocket through `src/services/liveNotifier.js` (`ws`/`wss` to `/ws`). Vite proxies `/ws` to port 4000 in development. The backend peer proxy is in `service/peerProxy.js`.
 - Skip submits and upvotes broadcast JSON events (`skip` / `vote`) over the socket. The sender sees the event locally; `peerProxy` forwards it to other clients.
+- The Live updates section shows connection status and styled feed rows. On peer `skip`/`vote` events the page also re-fetches `/api/skips` so the table stays current without a manual refresh.
 
 ## Database
 
