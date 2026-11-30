@@ -16,6 +16,7 @@ import {
   updateUserToken,
 } from './database.js';
 import { getDailyFractals, getItemById, getItemsByName, gw2Origin, itemIdForName } from './gw2.js';
+import { peerProxy } from './peerProxy.js';
 
 const app = express();
 const authCookieName = 'token';
@@ -233,9 +234,10 @@ function setAuthCookie(res, authToken) {
 
 connectDatabase()
   .then(() => {
-    app.listen(port, () => {
+    const httpService = app.listen(port, () => {
       console.log(`Listening on port ${port}`);
     });
+    peerProxy(httpService);
   })
   .catch((ex) => {
     console.log(`Unable to connect to database: ${ex.message}`);
