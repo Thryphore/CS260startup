@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import * as authService from '@/services/authService';
+import { LiveNotifier } from '@/services/liveNotifier';
 
 const AuthContext = createContext(null);
 
@@ -11,7 +12,12 @@ export function AuthProvider({ children }) {
     let cancelled = false;
     authService.getMe().then((result) => {
       if (cancelled) return;
-      setUser(result.ok ? result.user : null);
+      if (result.ok) {
+        setUser(result.user);
+        LiveNotifier.connect();
+      } else {
+        setUser(null);
+      }
       setReady(true);
     });
     return () => {
@@ -23,6 +29,7 @@ export function AuthProvider({ children }) {
     const result = await authService.login(email, password);
     if (result.ok) {
       setUser(result.user);
+      LiveNotifier.connect();
     }
     return result;
   }
@@ -31,12 +38,14 @@ export function AuthProvider({ children }) {
     const result = await authService.createAccount(email, password);
     if (result.ok) {
       setUser(result.user);
+      LiveNotifier.connect();
     }
     return result;
   }
 
   async function logout() {
     await authService.logout();
+    LiveNotifier.disconnect();
     setUser(null);
   }
 

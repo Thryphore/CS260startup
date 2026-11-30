@@ -47,8 +47,9 @@ The frontend and the backend are two apps. Frontend packages stay in the root `p
 - The session is an httpOnly `token` cookie (`secure`, `sameSite: 'strict'`). Page JavaScript cannot read it. `GET /api/auth/me` is how the navbar gets the username back after a refresh. `localStorage` only keeps the display user; `verifyAuth` trusts the cookie.
 - `POST /api/skips` and `POST /api/skips/:id/vote` are restricted. A missing cookie, or a cookie cleared by logout, returns 401. Each user can upvote a skip once; the second vote returns 409. Notes longer than 500 characters are rejected.
 - Third-party calls stay on the service. `service/gw2.js` fetches `https://api.guildwars2.com` for daily fractals and items. Home and Gear call `GET /api/dailies` and `GET /api/items` through `src/services/gw2Api.js`.
-- Fractal Skips opens a WebSocket through `src/services/liveNotifier.js` (`ws`/`wss` to `/ws`). Vite proxies `/ws` to port 4000 in development. The backend peer proxy is in `service/peerProxy.js`.
-- Skip submits and upvotes broadcast JSON events (`skip` / `vote`) over the socket. The sender sees the event locally; `peerProxy` forwards it to other clients.
+- Fractal Skips opens a WebSocket through `src/services/liveNotifier.js` (`ws`/`wss` to `/ws`) after login. Vite proxies `/ws` to port 4000 in development. The backend peer proxy is in `service/peerProxy.js`.
+- `peerProxy` authenticates the HTTP upgrade with the `token` cookie (`getUserByToken`) before accepting the socket, so only signed-in users can join or broadcast.
+- Skip submits and upvotes broadcast JSON events (`skip` / `vote`) over the socket. The sender sees the event locally; `peerProxy` forwards it to other clients. Incoming payloads accept either a string or a `Blob`.
 - The Live updates section shows connection status and styled feed rows. On peer `skip`/`vote` events the page also re-fetches `/api/skips` so the table stays current without a manual refresh.
 
 ## Database

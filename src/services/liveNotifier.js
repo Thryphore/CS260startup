@@ -14,8 +14,16 @@ class EventMessage {
 
 class LiveEventNotifier {
   handlers = [];
+  socket = null;
 
-  constructor() {
+  connect() {
+    if (
+      this.socket &&
+      (this.socket.readyState === WebSocket.OPEN || this.socket.readyState === WebSocket.CONNECTING)
+    ) {
+      return;
+    }
+
     const protocol = window.location.protocol === 'http:' ? 'ws' : 'wss';
     this.socket = new WebSocket(`${protocol}://${window.location.host}/ws`);
 
@@ -24,12 +32,19 @@ class LiveEventNotifier {
     };
 
     this.socket.onclose = () => {
+      this.socket = null;
       this.receiveEvent(new EventMessage('system', LiveEvent.System, { msg: 'disconnected' }));
     };
 
     this.socket.onmessage = async (msg) => {
       try {
-        const event = JSON.parse(await msg.data.text());
+        const raw =
+          typeof msg.data === 'string'
+            ? msg.data
+            : msg.data instanceof Blob
+              ? await msg.data.text()
+              : String(msg.data);
+        const event = JSON.parse(raw);
         this.receiveEvent(event);
       } catch {
         // Ignore malformed peer payloads
@@ -37,18 +52,33 @@ class LiveEventNotifier {
     };
   }
 
+  disconnect() {
+    if (!this.socket) {
+      this.receiveEvent(new EventMessage('system', LiveEvent.System, { msg: 'disconnected' }));
+      return;
+    }
+
+    const socket = this.socket;
+    this.socket = null;
+    socket.onopen = null;
+    socket.onmessage = null;
+    socket.onclose = null;
+    socket.close();
+    this.receiveEvent(new EventMessage('system', LiveEvent.System, { msg: 'disconnected' }));
+  }
+
   broadcastEvent(from, type, value) {
     const event = new EventMessage(from, type, value);
     // Show the event locally; peerProxy forwards it to everyone else.
     this.receiveEvent(event);
-    if (this.socket.readyState === WebSocket.OPEN) {
+    if (this.socket?.readyState === WebSocket.OPEN) {
       this.socket.send(JSON.stringify(event));
     }
   }
 
   addHandler(handler) {
     this.handlers.push(handler);
-    if (this.socket.readyState === WebSocket.OPEN) {
+    if (this.socket?.readyState === WebSocket.OPEN) {
       handler(new EventMessage('system', LiveEvent.System, { msg: 'connected' }));
     }
   }

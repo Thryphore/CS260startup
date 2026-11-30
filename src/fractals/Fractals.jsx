@@ -143,8 +143,8 @@ export function Fractals() {
       <section className="mt-5">
         <h2>Live updates</h2>
         <p>
-          Peer skip submissions and votes arrive over WebSocket and appear here
-          instantly. Connection status:{' '}
+          Sign in to join the authenticated WebSocket feed. Peer skip submissions
+          and votes appear here instantly. Connection status:{' '}
           <span className={`live-status live-status-${socketStatus}`}>
             {socketStatus}
           </span>
